@@ -4,14 +4,19 @@ import os
 
 # Initialize Firebase Admin SDK (Singleton pattern to avoid duplicate initialization)
 # Note: This assumes serviceAccountKey.json is in the backend/ root directory
-cred_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "serviceAccountKey.json")
+default_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "serviceAccountKey.json")
+cred_path = os.getenv("FIREBASE_CRED_PATH", default_path)
 
 if not firebase_admin._apps:
     try:
-        cred = credentials.Certificate(cred_path)
-        firebase_admin.initialize_app(cred)
+        if os.path.exists(cred_path):
+            cred = credentials.Certificate(cred_path)
+            firebase_admin.initialize_app(cred)
+            print(f"Firebase initialized with credentials at: {cred_path}")
+        else:
+            print(f"Error: Credential file not found at {cred_path}")
     except Exception as e:
-        print(f"Warning: Firebase init failed. Check key path. Error: {e}")
+        print(f"Warning: Firebase init failed. Error: {e}")
 
 db = firestore.client()
 
