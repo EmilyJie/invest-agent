@@ -20,8 +20,10 @@ export async function POST(req: Request) {
         const stream = createUIMessageStream({
             execute: async ({ writer }) => {
                 try {
+                    const backendUrl = process.env.BACKEND_API_URL || "http://127.0.0.1:8000";
+
                     // Call Python backend
-                    const response = await fetch("http://127.0.0.1:8000/api/chat", {
+                    const response = await fetch(`${backendUrl}/api/chat`, {
                         method: "POST",
                         headers: {
                             "Content-Type": "application/json",
