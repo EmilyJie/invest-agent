@@ -1,7 +1,7 @@
 import { createUIMessageStream, createUIMessageStreamResponse, type UIMessage } from "ai";
 import * as admin from 'firebase-admin';
 
-// 初始化 Firebase Admin SDK（只初始化一次）
+// Initialize Firebase Admin SDK (only once)
 if (!admin.apps.length) {
     try {
         admin.initializeApp({
@@ -19,7 +19,7 @@ if (!admin.apps.length) {
 
 export async function POST(req: Request) {
     try {
-        // 1. 驗證 Firebase ID Token
+        // 1. Verify Firebase ID Token
         const authHeader = req.headers.get('authorization');
         if (!authHeader?.startsWith('Bearer ')) {
             return new Response(JSON.stringify({ error: 'Unauthorized: Missing token' }), {
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
                 try {
                     const backendUrl = process.env.BACKEND_API_URL || "http://127.0.0.1:8000";
 
-                    // 2. 傳遞 user_id 到 Python backend
+                    // 2. Pass user_id to Python backend
                     const response = await fetch(`${backendUrl}/api/chat`, {
                         method: "POST",
                         headers: {
@@ -71,7 +71,7 @@ export async function POST(req: Request) {
                         },
                         body: JSON.stringify({
                             message: lastMessageText,
-                            user_id: userId  // 關鍵：傳遞真實用戶 ID
+                            user_id: userId  // Key: pass real user ID
                         }),
                     });
 

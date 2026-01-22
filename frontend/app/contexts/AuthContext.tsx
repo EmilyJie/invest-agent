@@ -25,7 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const unsubscribe = onAuthStateChanged(auth, async (user) => {
             setUser(user);
             if (user) {
-                // 獲取 ID Token
+                // Get ID Token
                 const token = await user.getIdToken();
                 setIdToken(token);
             } else {
@@ -34,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setLoading(false);
         });
 
-        // 清理訂閱
+        // Cleanup subscription
         return () => unsubscribe();
     }, []);
 

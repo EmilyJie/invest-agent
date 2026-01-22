@@ -1,7 +1,7 @@
 import * as admin from 'firebase-admin';
 import { NextRequest } from 'next/server';
 
-// 使用與 chat route 相同的 Firebase Admin 實例
+// Use the same Firebase Admin instance as chat route
 if (!admin.apps.length) {
     try {
         admin.initializeApp({
@@ -18,7 +18,7 @@ if (!admin.apps.length) {
 
 const db = admin.firestore();
 
-// 驗證 token 的輔助函數
+// Helper function to verify token
 async function verifyAuth(req: NextRequest): Promise<string | null> {
     const authHeader = req.headers.get('authorization');
     if (!authHeader?.startsWith('Bearer ')) {
@@ -35,7 +35,7 @@ async function verifyAuth(req: NextRequest): Promise<string | null> {
     }
 }
 
-// GET: 獲取用戶投資組合
+// GET: Fetch user portfolio
 export async function GET(req: NextRequest) {
     const userId = await verifyAuth(req);
     if (!userId) {
@@ -67,7 +67,7 @@ export async function GET(req: NextRequest) {
     }
 }
 
-// POST: 添加股票到投資組合
+// POST: Add stock to portfolio
 export async function POST(req: NextRequest) {
     const userId = await verifyAuth(req);
     if (!userId) {
@@ -107,7 +107,7 @@ export async function POST(req: NextRequest) {
     }
 }
 
-// DELETE: 刪除股票
+// DELETE: Remove stock
 export async function DELETE(req: NextRequest) {
     const userId = await verifyAuth(req);
     if (!userId) {

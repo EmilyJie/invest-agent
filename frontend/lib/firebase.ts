@@ -7,7 +7,7 @@ import {
     type Auth
 } from 'firebase/auth';
 
-// Firebase 配置
+// Firebase configuration
 const firebaseConfig = {
     apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
     authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
@@ -17,13 +17,13 @@ const firebaseConfig = {
     appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// 初始化 Firebase App（只初始化一次）
+// Initialize Firebase App (only once)
 export const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
 
-// 獲取 Auth 實例
+// Get Auth instance
 export const auth: Auth = getAuth(app);
 
-// 認證方法
+// Authentication methods
 export const login = (email: string, password: string) =>
     signInWithEmailAndPassword(auth, email, password);
 

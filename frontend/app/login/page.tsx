@@ -27,7 +27,7 @@ export default function LoginPage() {
             router.push('/');
         } catch (err: unknown) {
             if (err instanceof Error) {
-                // 友善的錯誤訊息
+                // User-friendly error messages
                 const errorMessage = err.message;
                 if (errorMessage.includes('invalid-email')) {
                     setError('電子郵件格式不正確');
