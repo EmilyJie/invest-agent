@@ -7,6 +7,7 @@ from openai import OpenAI
 from fastapi.middleware.cors import CORSMiddleware
 
 from agent_skills.market_tools import get_stock_performance
+from agent_skills.portfolio_tools import get_user_portfolio
 
 load_dotenv()
 
@@ -59,6 +60,23 @@ tools = [
                 "required": ["ticker"]
             }
         }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_user_portfolio",
+            "description": "Get user's portfolio holdings and cost basis",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "user_id": {
+                        "type": "string", 
+                        "description": "User ID (default: 'default_user')"
+                    }
+                },
+                "required": []
+            }
+        }
     }
 ]
 
@@ -83,38 +101,76 @@ async def chat_endpoint(request: ChatRequest):
 
         # 2. Second stage: If the AI decides to call a tool (Function Calling)
         if tool_calls:
-            # Add the AI's intent to call a tool to the conversation history
             messages.append(response_message)
             
+            # Process all tool calls
             for tool_call in tool_calls:
                 function_name = tool_call.function.name
                 function_args = json.loads(tool_call.function.arguments)
                 
+                function_response = None
+                
+                # Route: Determine which Python function to call
                 if function_name == "get_stock_performance":
-                    # The place where Python code is actually executed!
                     function_response = get_stock_performance(
                         ticker=function_args.get("ticker"),
                         avg_cost=function_args.get("avg_cost")
                     )
-                    
-                    # Convert the execution result to a JSON string and feed it back to the AI
-                    messages.append({
-                        "tool_call_id": tool_call.id,
-                        "role": "tool",
-                        "name": function_name,
-                        "content": json.dumps(function_response, ensure_ascii=False)
-                    })
+                elif function_name == "get_user_portfolio":
+                    function_response = get_user_portfolio(
+                        user_id=function_args.get("user_id", "default_user")
+                    )
+                
+                messages.append({
+                    "tool_call_id": tool_call.id,
+                    "role": "tool",
+                    "name": function_name,
+                    "content": json.dumps(function_response, ensure_ascii=False)
+                })
             
-            # 3. Third stage: After the AI gets data, generate the final natural language response
-            final_response = client.chat.completions.create(
+            # Key: Let the LLM use the tool's response to decide whether to "call another tool" or "respond"
+            # Example: First get_user_portfolio returns {"GLD": 364}, LLM realizes profit/loss hasn't been calculated,
+            # It will automatically make another request to call get_stock_performance("GLD", 364)
+            
+            second_response = client.chat.completions.create(
                 model="gpt-4o-mini",
-                messages=messages
+                messages=messages,
+                tools=tools, # Pass tools again to allow sequential calls
+                tool_choice="auto"
             )
-            return {"reply": final_response.choices[0].message.content}
+            
+            # Simple handling: If the second response is still a tool call (e.g., checking portfolio then prices), we might need a loop
+            # But for simplicity, we assume GPT-4o is smart enough to chain calls if one thought isn't enough
+            # (Note: Real production agents typically use a while loop to handle multiple rounds of tool calls)
+            
+            # Simple loop check to ensure it finishes calculating prices before responding
+            if second_response.choices[0].message.tool_calls:
+                # Process second round (check prices)
+                tool_calls_2 = second_response.choices[0].message.tool_calls
+                messages.append(second_response.choices[0].message)
+                
+                for tool_call in tool_calls_2:
+                    f_name = tool_call.function.name
+                    f_args = json.loads(tool_call.function.arguments)
+                    if f_name == "get_stock_performance":
+                         res = get_stock_performance(f_args.get("ticker"), f_args.get("avg_cost"))
+                         messages.append({
+                            "tool_call_id": tool_call.id,
+                            "role": "tool",
+                            "name": f_name,
+                            "content": json.dumps(res, ensure_ascii=False)
+                        })
+                
+                # Third round: final summary
+                final_response = client.chat.completions.create(
+                    model="gpt-4o-mini", messages=messages
+                )
+                return {"reply": final_response.choices[0].message.content}
+            else:
+                return {"reply": second_response.choices[0].message.content}
         
-        # If the AI thinks there's no need to check stock prices, reply directly
         return {"reply": response_message.content}
-
+        
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
