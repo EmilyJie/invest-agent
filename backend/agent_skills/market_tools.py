@@ -21,7 +21,7 @@ def get_stock_performance(ticker: str, avg_cost: float = None):
         if history.empty:
             return {"error": f"找不到代號 {ticker} 的資料"}
             
-        current_price = history['Close'].iloc[-1]
+        current_price = float(history['Close'].iloc[-1])
         currency = stock.info.get('currency', 'USD')
         
         result = {
@@ -32,7 +32,7 @@ def get_stock_performance(ticker: str, avg_cost: float = None):
 
         # 如果有提供成本，計算損益邏輯
         if avg_cost:
-            profit_loss = current_price - avg_cost
+            profit_loss = float(current_price - avg_cost)
             roi = (profit_loss / avg_cost) * 100
             result.update({
                 "cost_basis": avg_cost,
