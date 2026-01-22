@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from agent_skills.market_tools import get_stock_performance
 from agent_skills.portfolio_tools import get_user_portfolio
+from conversation_memory import ConversationMemory
 
 load_dotenv()
 
@@ -21,6 +22,9 @@ app.add_middleware(
 )
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+
+# Initialize conversation memory
+memory = ConversationMemory()
 
 class ChatRequest(BaseModel):
     message: str
@@ -87,11 +91,27 @@ async def chat_endpoint(request: ChatRequest):
         # Store current user ID for function calling
         current_user_id = request.user_id
 
+        # Load conversation history for this user
+        history = memory.get_conversation_history(
+            user_id=current_user_id,
+            max_messages=20,  # Keep last 20 messages for context
+            include_system=False  # System prompt is always fresh
+        )
+
         # 1. First stage: Send the user's question to the AI, attaching the toolkit
+        # Build messages: system prompt + history + new user message
         messages = [
-            {"role": "system", "content": SYSTEM_INSTRUCTION},
-            {"role": "user", "content": request.message}
+            {"role": "system", "content": SYSTEM_INSTRUCTION}
         ]
+        messages.extend(history)  # Add conversation history
+        messages.append({"role": "user", "content": request.message})
+
+        # Save user's new message to memory
+        memory.add_message(
+            user_id=current_user_id,
+            role="user",
+            content=request.message
+        )
         
         response = client.chat.completions.create(
             model="gpt-4o-mini",  # Use a cheap and fast model
@@ -170,11 +190,37 @@ async def chat_endpoint(request: ChatRequest):
                 final_response = client.chat.completions.create(
                     model="gpt-4o-mini", messages=messages
                 )
-                return {"reply": final_response.choices[0].message.content}
+
+                # Save assistant's final response to memory
+                assistant_reply = final_response.choices[0].message.content
+                memory.add_message(
+                    user_id=current_user_id,
+                    role="assistant",
+                    content=assistant_reply
+                )
+
+                return {"reply": assistant_reply}
             else:
-                return {"reply": second_response.choices[0].message.content}
+                # Save assistant's response to memory
+                assistant_reply = second_response.choices[0].message.content
+                memory.add_message(
+                    user_id=current_user_id,
+                    role="assistant",
+                    content=assistant_reply
+                )
+
+                return {"reply": assistant_reply}
         
-        return {"reply": response_message.content}
+        # No tool calls - direct response
+        # Save assistant's response to memory
+        assistant_reply = response_message.content
+        memory.add_message(
+            user_id=current_user_id,
+            role="assistant",
+            content=assistant_reply
+        )
+
+        return {"reply": assistant_reply}
         
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

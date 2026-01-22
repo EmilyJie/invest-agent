@@ -24,6 +24,7 @@ yarn-error.log*
 # env files
 .env*
 !.env.build
+!.env.example
 serviceAccountKey.json
 
 # vercel
@@ -37,3 +38,15 @@ next-env.d.ts
 /.firebase
 
 *.pyc
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database files
+conversation_history.db
+test_conversation.db
+
+# Python virtual environment
+venv/
+env/
+.venv/
