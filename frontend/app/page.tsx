@@ -2,7 +2,7 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { Send, Bot, User } from "lucide-react";
+import { Send, Bot, User, TrendingUp, DollarSign, BarChart3, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 
@@ -23,91 +23,192 @@ export default function Chat() {
         scrollToBottom();
     }, [messages]);
 
+    const suggestions = [
+        { icon: TrendingUp, text: "我的 GLD 現在賺多少？", color: "text-emerald-600" },
+        { icon: DollarSign, text: "分析我的投資組合表現", color: "text-blue-600" },
+        { icon: BarChart3, text: "今日市場趨勢如何？", color: "text-purple-600" },
+    ];
+
     return (
-        <div className="flex flex-col h-screen bg-gray-50">
-            {/* Header */}
-            <header className="bg-white border-b px-6 py-4 shadow-sm">
-                <h1 className="text-xl font-bold text-gray-800 flex items-center gap-2">
-                    <Bot className="w-6 h-6 text-blue-600" />
-                    Professional Investment Agent
-                </h1>
+        <div className="flex flex-col h-screen bg-linear-to-br from-slate-50 via-blue-50/30 to-indigo-50/40">
+            {/* Header with glass effect */}
+            <header className="backdrop-blur-xl bg-white/70 border-b border-white/20 shadow-lg shadow-blue-500/5">
+                <div className="max-w-7xl mx-auto px-6 py-5">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                            <div className="relative">
+                                <div className="absolute inset-0 bg-linear-to-br from-blue-600 to-indigo-600 rounded-2xl blur opacity-50"></div>
+                                <div className="relative bg-linear-to-br from-blue-600 to-indigo-600 p-2.5 rounded-2xl">
+                                    <Bot className="w-6 h-6 text-white" />
+                                </div>
+                            </div>
+                            <div>
+                                <h1 className="text-xl font-bold bg-linear-to-r from-slate-900 via-blue-900 to-indigo-900 bg-clip-text text-transparent">
+                                    Investment Agent
+                                </h1>
+                                <p className="text-xs text-slate-500 font-medium">AI-powered portfolio assistant</p>
+                            </div>
+                        </div>
+                        <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-linear-to-r from-emerald-50 to-teal-50 border border-emerald-200/50 rounded-full">
+                            <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                            <span className="text-xs font-semibold text-emerald-700">線上服務中</span>
+                        </div>
+                    </div>
+                </div>
             </header>
 
             {/* Chat Area */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                {messages.length === 0 && (
-                    <div className="text-center text-gray-500 mt-20">
-                        <p>你好！我是你的專屬投資助理。</p>
-                        <p className="text-sm">你可以問我：「我的 GLD 現在賺多少？」</p>
-                    </div>
-                )}
+            <div className="flex-1 overflow-y-auto p-6">
+                <div className="max-w-4xl mx-auto space-y-6">
+                    {messages.length === 0 && (
+                        <div className="mt-16 space-y-8">
+                            <div className="text-center space-y-4">
+                                <div className="inline-flex items-center justify-center w-20 h-20 bg-linear-to-br from-blue-500 to-indigo-600 rounded-3xl shadow-xl shadow-blue-500/20 mb-4">
+                                    <Sparkles className="w-10 h-10 text-white" />
+                                </div>
+                                <h2 className="text-3xl font-bold bg-linear-to-r from-slate-900 via-blue-900 to-indigo-900 bg-clip-text text-transparent">
+                                    你好！我是你的專屬投資助理
+                                </h2>
+                                <p className="text-slate-600 text-lg max-w-lg mx-auto">
+                                    我可以幫你分析投資組合、追蹤市場動態，並提供即時的投資建議
+                                </p>
+                            </div>
 
-                {messages.map((m) => (
-                    <div
-                        key={m.id}
-                        className={clsx("flex w-full", m.role === "user" ? "justify-end" : "justify-start")}
-                    >
+                            {/* Suggestion Cards */}
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto">
+                                {suggestions.map((suggestion, index) => (
+                                    <button
+                                        key={index}
+                                        onClick={() => setInput(suggestion.text)}
+                                        className="group p-5 bg-white/70 backdrop-blur-sm hover:bg-white border border-slate-200/50 hover:border-blue-300/50 rounded-2xl shadow-sm hover:shadow-xl hover:shadow-blue-500/10 transition-all duration-300 text-left cursor-pointer"
+                                    >
+                                        <suggestion.icon
+                                            className={`w-6 h-6 ${suggestion.color} mb-3 group-hover:scale-110 transition-transform`}
+                                        />
+                                        <p className="text-sm font-medium text-slate-700 group-hover:text-slate-900">
+                                            {suggestion.text}
+                                        </p>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {messages.map((m, idx) => (
                         <div
+                            key={m.id}
                             className={clsx(
-                                "max-w-[80%] rounded-2xl px-4 py-3 shadow-sm",
-                                m.role === "user"
-                                    ? "bg-blue-600 text-white rounded-br-none"
-                                    : "bg-white text-gray-800 border border-gray-100 rounded-bl-none"
+                                "flex w-full animate-in fade-in-50 slide-in-from-bottom-3 duration-500",
+                                m.role === "user" ? "justify-end" : "justify-start"
                             )}
+                            style={{ animationDelay: `${idx * 0.1}s` }}
                         >
-                            <div className="flex items-center gap-2 mb-1 opacity-70 text-xs">
-                                {m.role === "user" ? <User size={12} /> : <Bot size={12} />}
-                                <span>{m.role === "user" ? "You" : "Agent"}</span>
-                            </div>
-                            <div className="whitespace-pre-wrap leading-relaxed">
-                                {m.parts.map((part, index) => {
-                                    if (part.type === "text") {
-                                        return <span key={index}>{part.text}</span>;
-                                    }
-                                    return null;
-                                })}
+                            <div
+                                className={clsx(
+                                    "group max-w-[85%] rounded-3xl px-5 py-4 transition-all duration-300",
+                                    m.role === "user"
+                                        ? "bg-linear-to-br from-blue-600 to-indigo-600 text-white rounded-br-md shadow-lg shadow-blue-500/25"
+                                        : "bg-white/80 backdrop-blur-sm text-slate-800 border border-slate-200/50 rounded-bl-md shadow-lg hover:shadow-xl transition-shadow"
+                                )}
+                            >
+                                <div
+                                    className={clsx(
+                                        "flex items-center gap-2 mb-2",
+                                        m.role === "user" ? "text-blue-100" : "text-slate-500"
+                                    )}
+                                >
+                                    <div
+                                        className={clsx(
+                                            "p-1 rounded-lg",
+                                            m.role === "user"
+                                                ? "bg-white/20"
+                                                : "bg-linear-to-br from-blue-50 to-indigo-50"
+                                        )}
+                                    >
+                                        {m.role === "user" ? (
+                                            <User size={14} className="text-white" />
+                                        ) : (
+                                            <Bot size={14} className="text-blue-600" />
+                                        )}
+                                    </div>
+                                    <span className="text-xs font-semibold">
+                                        {m.role === "user" ? "你" : "投資助理"}
+                                    </span>
+                                </div>
+                                <div className="whitespace-pre-wrap leading-relaxed text-[15px]">
+                                    {m.parts.map((part, index) => {
+                                        if (part.type === "text") {
+                                            return <span key={index}>{part.text}</span>;
+                                        }
+                                        return null;
+                                    })}
+                                </div>
                             </div>
                         </div>
-                    </div>
-                ))}
-                {(status === "submitted" || status === "streaming") && (
-                    <div className="flex justify-start">
-                        <div className="bg-gray-200 text-gray-500 rounded-2xl px-4 py-3 text-sm animate-pulse">
-                            分析市場數據中...
+                    ))}
+                    {(status === "submitted" || status === "streaming") && (
+                        <div className="flex justify-start animate-in fade-in-50 slide-in-from-bottom-3">
+                            <div className="bg-white/80 backdrop-blur-sm border border-slate-200/50 text-slate-600 rounded-3xl rounded-bl-md px-5 py-4 shadow-lg">
+                                <div className="flex items-center gap-3">
+                                    <div className="flex gap-1">
+                                        <div
+                                            className="w-2 h-2 bg-blue-500 rounded-full animate-bounce"
+                                            style={{ animationDelay: "0s" }}
+                                        ></div>
+                                        <div
+                                            className="w-2 h-2 bg-blue-500 rounded-full animate-bounce"
+                                            style={{ animationDelay: "0.2s" }}
+                                        ></div>
+                                        <div
+                                            className="w-2 h-2 bg-blue-500 rounded-full animate-bounce"
+                                            style={{ animationDelay: "0.4s" }}
+                                        ></div>
+                                    </div>
+                                    <span className="text-sm font-medium">正在分析市場數據...</span>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                )}
-                <div ref={messagesEndRef} />
+                    )}
+                    <div ref={messagesEndRef} />
+                </div>
             </div>
 
-            {/* Input Area */}
-            <form
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    if (input.trim() && status === "ready") {
-                        sendMessage({ text: input });
-                        setInput("");
-                    }
-                }}
-                className="p-4 bg-white border-t"
-            >
-                <div className="max-w-4xl mx-auto relative flex items-center">
-                    <input
-                        className="w-full bg-gray-100 text-gray-900 border-0 rounded-full px-6 py-4 pr-12 focus:ring-2 focus:ring-blue-500 focus:outline-none shadow-sm"
-                        value={input}
-                        onChange={(e) => setInput(e.target.value)}
-                        placeholder="輸入你的問題..."
-                        disabled={status !== "ready"}
-                    />
-                    <button
-                        type="submit"
-                        disabled={status !== "ready" || !input.trim()}
-                        className="absolute right-2 p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 disabled:opacity-50 transition-colors"
-                    >
-                        <Send size={20} />
-                    </button>
-                </div>
-            </form>
+            {/* Input Area with glass effect */}
+            <div className="backdrop-blur-xl bg-white/70 border-t border-white/20 shadow-2xl shadow-slate-900/5">
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        if (input.trim() && status === "ready") {
+                            sendMessage({ text: input });
+                            setInput("");
+                        }
+                    }}
+                    className="max-w-4xl mx-auto p-6"
+                >
+                    <div className="relative flex items-center">
+                        <input
+                            className="w-full bg-white text-slate-900 border-2 border-slate-200 focus:border-blue-500 rounded-3xl px-6 py-4 pr-14 focus:ring-4 focus:ring-blue-500/10 focus:outline-none shadow-lg placeholder:text-slate-400 transition-all duration-200"
+                            value={input}
+                            onChange={(e) => setInput(e.target.value)}
+                            placeholder="詢問任何關於你的投資組合..."
+                            disabled={status !== "ready"}
+                        />
+                        <button
+                            type="submit"
+                            disabled={status !== "ready" || !input.trim()}
+                            className={clsx(
+                                "absolute right-2 p-3 rounded-full transition-all duration-300 shadow-lg",
+                                input.trim() && status === "ready"
+                                    ? "bg-linear-to-br from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white hover:scale-105 shadow-blue-500/30"
+                                    : "bg-slate-100 text-slate-400 cursor-not-allowed"
+                            )}
+                        >
+                            <Send size={20} />
+                        </button>
+                    </div>
+                    <p className="text-xs text-slate-500 text-center mt-3">AI 助理可能會出錯，請自行驗證重要資訊</p>
+                </form>
+            </div>
         </div>
     );
 }
