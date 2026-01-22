@@ -24,6 +24,7 @@ client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 class ChatRequest(BaseModel):
     message: str
+    user_id: str = "default_user"  # 添加 user_id 字段，默認值用於向後兼容
 
 # Read the content of SKILL.md to serve as the System Prompt
 # This is the essence of "Agent Skills": using documentation to define AI behavior
@@ -83,6 +84,9 @@ tools = [
 @app.post("/api/chat")
 async def chat_endpoint(request: ChatRequest):
     try:
+        # 儲存當前用戶 ID，供 function calling 使用
+        current_user_id = request.user_id
+
         # 1. First stage: Send the user's question to the AI, attaching the toolkit
         messages = [
             {"role": "system", "content": SYSTEM_INSTRUCTION},
@@ -117,8 +121,9 @@ async def chat_endpoint(request: ChatRequest):
                         avg_cost=function_args.get("avg_cost")
                     )
                 elif function_name == "get_user_portfolio":
+                    # 關鍵修改：使用前端傳來的真實 user_id
                     function_response = get_user_portfolio(
-                        user_id=function_args.get("user_id", "default_user")
+                        user_id=current_user_id
                     )
                 
                 messages.append({
