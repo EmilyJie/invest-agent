@@ -20,7 +20,7 @@ if not firebase_admin._apps:
 
 db = firestore.client()
 
-def get_user_portfolio(user_id: str = "emily_default"):
+def get_user_portfolio(user_id: str = "default_user"):
     """
     Read user's portfolio configuration from Firestore.
     Return format example: {"GLD": 364.88, "GOOGL": 301.42}
