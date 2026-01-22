@@ -1,7 +1,48 @@
 import { createUIMessageStream, createUIMessageStreamResponse, type UIMessage } from "ai";
+import * as admin from 'firebase-admin';
+
+// 初始化 Firebase Admin SDK（只初始化一次）
+if (!admin.apps.length) {
+    try {
+        admin.initializeApp({
+            credential: admin.credential.cert({
+                projectId: process.env.FIREBASE_ADMIN_PROJECT_ID,
+                clientEmail: process.env.FIREBASE_ADMIN_CLIENT_EMAIL,
+                privateKey: process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, '\n'),
+            })
+        });
+        console.log('Firebase Admin initialized successfully');
+    } catch (error) {
+        console.error('Firebase Admin initialization error:', error);
+    }
+}
 
 export async function POST(req: Request) {
     try {
+        // 1. 驗證 Firebase ID Token
+        const authHeader = req.headers.get('authorization');
+        if (!authHeader?.startsWith('Bearer ')) {
+            return new Response(JSON.stringify({ error: 'Unauthorized: Missing token' }), {
+                status: 401,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        const idToken = authHeader.split('Bearer ')[1];
+        let userId: string;
+
+        try {
+            const decodedToken = await admin.auth().verifyIdToken(idToken);
+            userId = decodedToken.uid;
+            console.log('Authenticated user:', userId);
+        } catch (error) {
+            console.error('Token verification failed:', error);
+            return new Response(JSON.stringify({ error: 'Unauthorized: Invalid token' }), {
+                status: 401,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
         const { messages }: { messages: UIMessage[] } = await req.json();
 
         // Get the user's latest message text
@@ -22,7 +63,7 @@ export async function POST(req: Request) {
                 try {
                     const backendUrl = process.env.BACKEND_API_URL || "http://127.0.0.1:8000";
 
-                    // Call Python backend
+                    // 2. 傳遞 user_id 到 Python backend
                     const response = await fetch(`${backendUrl}/api/chat`, {
                         method: "POST",
                         headers: {
@@ -30,6 +71,7 @@ export async function POST(req: Request) {
                         },
                         body: JSON.stringify({
                             message: lastMessageText,
+                            user_id: userId  // 關鍵：傳遞真實用戶 ID
                         }),
                     });
 

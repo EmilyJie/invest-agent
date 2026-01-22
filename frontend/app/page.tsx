@@ -2,29 +2,55 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { Send, Bot, User, TrendingUp, DollarSign, BarChart3, Sparkles } from "lucide-react";
+import { Send, Bot, User, TrendingUp, DollarSign, BarChart3, Sparkles, Briefcase, LogOut } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
+import { useAuth } from "./contexts/AuthContext";
+import { useRouter } from "next/navigation";
+import { logout } from "@/lib/firebase";
 
 export default function Chat() {
+    const { user, loading, idToken } = useAuth();
+    const router = useRouter();
+    const [input, setInput] = useState("");
+    const messagesEndRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!loading && !user) {
+            router.push("/login");
+        }
+    }, [user, loading, router]);
+
     const { messages, sendMessage, status } = useChat({
         transport: new DefaultChatTransport({
             api: "/api/chat",
+            headers: async () => ({
+                Authorization: `Bearer ${idToken}`,
+            }),
         }),
     });
 
-    const [input, setInput] = useState("");
-
-    const messagesEndRef = useRef<HTMLDivElement>(null);
-    const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    };
     useEffect(() => {
-        scrollToBottom();
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
 
+    if (loading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-slate-50 via-blue-50/30 to-indigo-50/40">
+                <div className="text-center">
+                    <div className="w-16 h-16 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin mx-auto mb-4"></div>
+                    <p className="text-lg text-slate-600">載入中...</p>
+                </div>
+            </div>
+        );
+    }
+
+    if (!user) {
+        return null;
+    }
+
     const suggestions = [
-        { icon: TrendingUp, text: "我的 GLD 現在賺多少？", color: "text-emerald-600" },
+        { icon: TrendingUp, text: "我的股票現在賺多少？", color: "text-emerald-600" },
         { icon: DollarSign, text: "分析我的投資組合表現", color: "text-blue-600" },
         { icon: BarChart3, text: "今日市場趨勢如何？", color: "text-purple-600" },
     ];
@@ -49,9 +75,34 @@ export default function Chat() {
                                 <p className="text-xs text-slate-500 font-medium">AI-powered portfolio assistant</p>
                             </div>
                         </div>
-                        <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-linear-to-r from-emerald-50 to-teal-50 border border-emerald-200/50 rounded-full">
-                            <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
-                            <span className="text-xs font-semibold text-emerald-700">線上服務中</span>
+
+                        {/* Navigation buttons */}
+                        <div className="flex items-center gap-3">
+                            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-linear-to-r from-emerald-50 to-teal-50 border border-emerald-200/50 rounded-full">
+                                <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                                <span className="text-xs font-semibold text-emerald-700">線上服務中</span>
+                            </div>
+
+                            <button
+                                onClick={() => router.push("/portfolio")}
+                                className="flex items-center gap-2 px-4 py-2 bg-white/70 backdrop-blur-sm border border-slate-200/50 hover:border-blue-300/50 rounded-xl hover:bg-white transition-all shadow-sm hover:shadow-md cursor-pointer"
+                                title="管理投資組合"
+                            >
+                                <Briefcase className="w-4 h-4 text-blue-600" />
+                                <span className="text-sm font-medium text-slate-700 hidden sm:inline">投資組合</span>
+                            </button>
+
+                            <button
+                                onClick={async () => {
+                                    await logout();
+                                    router.push("/login");
+                                }}
+                                className="flex items-center gap-2 px-4 py-2 bg-white/70 backdrop-blur-sm border border-slate-200/50 hover:border-red-300/50 rounded-xl hover:bg-white transition-all shadow-sm hover:shadow-md cursor-pointer"
+                                title="登出"
+                            >
+                                <LogOut className="w-4 h-4 text-red-600" />
+                                <span className="text-sm font-medium text-red-600 hidden sm:inline">登出</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -197,7 +248,7 @@ export default function Chat() {
                             type="submit"
                             disabled={status !== "ready" || !input.trim()}
                             className={clsx(
-                                "absolute right-2 p-3 rounded-full transition-all duration-300 shadow-lg",
+                                "absolute right-2 p-3 rounded-full transition-all duration-300 shadow-lg cursor-pointer",
                                 input.trim() && status === "ready"
                                     ? "bg-linear-to-br from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white hover:scale-105 shadow-blue-500/30"
                                     : "bg-slate-100 text-slate-400 cursor-not-allowed"
