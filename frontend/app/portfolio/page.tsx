@@ -141,14 +141,14 @@ export default function PortfolioPage() {
                     <div className="flex gap-3">
                         <button
                             onClick={() => router.push("/")}
-                            className="flex items-center gap-2 px-4 py-2 bg-white/70 backdrop-blur-sm border border-slate-200/50 rounded-xl hover:bg-white transition-all shadow-sm"
+                            className="flex items-center gap-2 px-4 py-2 bg-white/70 backdrop-blur-sm border border-slate-200/50 rounded-xl hover:bg-white transition-all shadow-sm cursor-pointer"
                         >
                             <Home className="w-4 h-4" />
                             回到聊天
                         </button>
                         <button
                             onClick={handleLogout}
-                            className="flex items-center gap-2 px-4 py-2 bg-white/70 backdrop-blur-sm border border-slate-200/50 rounded-xl hover:bg-white transition-all shadow-sm text-red-600 hover:text-red-700"
+                            className="flex items-center gap-2 px-4 py-2 bg-white/70 backdrop-blur-sm border border-slate-200/50 rounded-xl hover:bg-white transition-all shadow-sm text-red-600 hover:text-red-700 cursor-pointer"
                         >
                             <LogOut className="w-4 h-4" />
                             登出
@@ -215,7 +215,7 @@ export default function PortfolioPage() {
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="md:col-span-2 bg-linear-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                            className="md:col-span-2 bg-linear-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
                         >
                             {isLoading ? (
                                 <>
@@ -283,7 +283,7 @@ export default function PortfolioPage() {
                                     </div>
                                     <button
                                         onClick={() => deleteStock(item.ticker)}
-                                        className="text-slate-400 hover:text-red-600 p-2 hover:bg-red-50 rounded-lg transition-all opacity-0 group-hover:opacity-100"
+                                        className="text-slate-400 hover:text-red-600 p-2 hover:bg-red-50 rounded-lg transition-all opacity-0 group-hover:opacity-100 cursor-pointer"
                                         title="刪除"
                                     >
                                         <Trash2 className="w-5 h-5" />
