@@ -1,0 +1,59 @@
+# This file specifies files that should NOT be uploaded to Google Cloud
+# when deploying to Cloud Run
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Environment files (secrets should be in Secret Manager)
+.env
+.env.*
+
+# Database files (use Supabase instead)
+*.db
+*.sqlite
+*.sqlite3
+conversation_history.db
+test_conversation.db
+
+# Testing
+test_*.py
+*_test.py
+debug_*.py
+
+# Documentation (not needed in production)
+*.md
+!README.md
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Deployment scripts
+deploy.sh
