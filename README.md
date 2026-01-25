@@ -58,8 +58,8 @@ This project adopts a frontend-backend separation architecture and follows the *
 
 ```mermaid
 graph TD
-    User[User] -->|Chat Interface| FE[Next.js Frontend (Vercel)]
-    FE -->|API Request| BE[Python Agent (GCP Cloud Run)]
+    User[User] -->|Chat Interface| FE["Next.js Frontend (Vercel)"]
+    FE -->|API Request| BE["Python Agent (GCP Cloud Run)"]
 
     subgraph "Agent Runtime (Backend)"
         BE -->|Router| LLM[OpenAI GPT-4o]
