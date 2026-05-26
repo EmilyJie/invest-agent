@@ -118,10 +118,10 @@ export default function PortfolioPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-slate-50 via-blue-50/30 to-indigo-50/40">
+            <div className="min-h-screen flex items-center justify-center bg-stone-50">
                 <div className="text-center">
-                    <div className="w-16 h-16 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin mx-auto mb-4"></div>
-                    <p className="text-lg text-slate-600">載入中...</p>
+                    <div className="w-12 h-12 border-2 border-stone-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-4"></div>
+                    <p className="text-sm text-stone-500">載入中...</p>
                 </div>
             </div>
         );
@@ -132,23 +132,24 @@ export default function PortfolioPage() {
     }
 
     return (
-        <div className="min-h-screen bg-linear-to-br from-slate-50 via-blue-50/30 to-indigo-50/40 p-6">
+        <div className="min-h-screen bg-stone-50 p-6">
             <div className="max-w-4xl mx-auto">
                 <div className="flex items-center justify-between mb-8">
-                    <h1 className="text-3xl font-bold bg-linear-to-r from-slate-900 via-blue-900 to-indigo-900 bg-clip-text text-transparent">
-                        我的投資組合
-                    </h1>
-                    <div className="flex gap-3">
+                    <div>
+                        <h1 className="text-2xl font-semibold text-stone-900 tracking-tight">我的投資組合</h1>
+                        <p className="text-sm text-stone-500 mt-1">{user.email}</p>
+                    </div>
+                    <div className="flex gap-2">
                         <button
                             onClick={() => router.push("/")}
-                            className="flex items-center gap-2 px-4 py-2 bg-white/70 backdrop-blur-sm border border-slate-200/50 rounded-xl hover:bg-white transition-all shadow-sm cursor-pointer"
+                            className="flex items-center gap-2 px-3.5 py-2 bg-white border border-stone-200 rounded-lg hover:bg-stone-50 hover:border-stone-300 transition-colors text-sm text-stone-700 cursor-pointer"
                         >
                             <Home className="w-4 h-4" />
                             回到聊天
                         </button>
                         <button
                             onClick={handleLogout}
-                            className="flex items-center gap-2 px-4 py-2 bg-white/70 backdrop-blur-sm border border-slate-200/50 rounded-xl hover:bg-white transition-all shadow-sm text-red-600 hover:text-red-700 cursor-pointer"
+                            className="flex items-center gap-2 px-3.5 py-2 bg-white border border-stone-200 rounded-lg hover:bg-stone-50 hover:border-stone-300 transition-colors text-sm text-stone-600 cursor-pointer"
                         >
                             <LogOut className="w-4 h-4" />
                             登出
@@ -156,27 +157,21 @@ export default function PortfolioPage() {
                     </div>
                 </div>
 
-                <div className="bg-white/70 backdrop-blur-sm p-4 rounded-2xl shadow-sm border border-slate-200/50 mb-6">
-                    <p className="text-sm text-slate-600">
-                        登入帳號: <span className="font-semibold text-slate-900">{user.email}</span>
-                    </p>
-                </div>
-
                 {error && (
-                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 text-sm">
+                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6 text-sm">
                         {error}
                     </div>
                 )}
 
-                <div className="bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-slate-200/50 mb-6">
-                    <h2 className="text-xl font-semibold mb-4 text-slate-800">新增持股</h2>
-                    <form onSubmit={addStock} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="bg-white p-6 rounded-xl border border-stone-200 mb-6">
+                    <h2 className="text-base font-semibold mb-5 text-stone-900">新增持股</h2>
+                    <form onSubmit={addStock} className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <input
                             type="text"
                             value={newTicker}
                             onChange={(e) => setNewTicker(e.target.value)}
                             placeholder="股票代碼 (e.g. GOOGL)"
-                            className="px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all"
+                            className="px-3.5 py-2.5 bg-white border border-stone-300 rounded-lg text-sm text-stone-900 placeholder:text-stone-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/15 outline-none transition-all"
                             required
                             disabled={isLoading}
                         />
@@ -186,7 +181,7 @@ export default function PortfolioPage() {
                             value={newCost}
                             onChange={(e) => setNewCost(e.target.value)}
                             placeholder="平均成本"
-                            className="px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all"
+                            className="px-3.5 py-2.5 bg-white border border-stone-300 rounded-lg text-sm text-stone-900 placeholder:text-stone-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/15 outline-none transition-all"
                             required
                             disabled={isLoading}
                         />
@@ -196,14 +191,14 @@ export default function PortfolioPage() {
                             value={newQuantity}
                             onChange={(e) => setNewQuantity(e.target.value)}
                             placeholder="持有數量"
-                            className="px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all"
+                            className="px-3.5 py-2.5 bg-white border border-stone-300 rounded-lg text-sm text-stone-900 placeholder:text-stone-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/15 outline-none transition-all"
                             required
                             disabled={isLoading}
                         />
                         <select
                             value={newCurrency}
                             onChange={(e) => setNewCurrency(e.target.value)}
-                            className="px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all bg-white"
+                            className="px-3.5 py-2.5 bg-white border border-stone-300 rounded-lg text-sm text-stone-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/15 outline-none transition-all"
                             disabled={isLoading}
                         >
                             <option value="USD">USD - 美元</option>
@@ -215,16 +210,16 @@ export default function PortfolioPage() {
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="md:col-span-2 bg-linear-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+                            className="md:col-span-2 bg-indigo-600 text-white px-4 py-2.5 rounded-lg font-medium text-sm hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
                         >
                             {isLoading ? (
                                 <>
-                                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                                     處理中...
                                 </>
                             ) : (
                                 <>
-                                    <Plus className="w-5 h-5" />
+                                    <Plus className="w-4 h-4" />
                                     新增持股
                                 </>
                             )}
@@ -232,50 +227,54 @@ export default function PortfolioPage() {
                     </form>
                 </div>
 
-                <div className="bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-slate-200/50">
-                    <h2 className="text-xl font-semibold mb-4 text-slate-800 flex items-center gap-2">
-                        <TrendingUp className="w-5 h-5 text-blue-600" />
-                        持股列表
-                    </h2>
+                <div className="bg-white rounded-xl border border-stone-200">
+                    <div className="px-6 py-4 border-b border-stone-200 flex items-center justify-between">
+                        <h2 className="text-base font-semibold text-stone-900 flex items-center gap-2">
+                            <TrendingUp className="w-4 h-4 text-stone-500" />
+                            持股列表
+                        </h2>
+                        <span className="text-xs text-stone-500">共 {portfolio.length} 檔</span>
+                    </div>
                     {portfolio.length === 0 ? (
-                        <div className="text-center py-12">
-                            <TrendingUp className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                            <p className="text-slate-500 text-lg">尚無持股資料</p>
-                            <p className="text-slate-400 text-sm mt-2">使用上方表單添加您的第一支股票</p>
+                        <div className="text-center py-16">
+                            <TrendingUp className="w-12 h-12 text-stone-300 mx-auto mb-3" />
+                            <p className="text-stone-700 text-sm font-medium">尚無持股資料</p>
+                            <p className="text-stone-400 text-xs mt-1">使用上方表單添加您的第一支股票</p>
                         </div>
                     ) : (
-                        <div className="space-y-3">
+                        <ul className="divide-y divide-stone-200">
                             {portfolio.map((item) => (
-                                <div
+                                <li
                                     key={item.ticker}
-                                    className="flex items-center justify-between p-4 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors group"
+                                    className="flex items-center justify-between px-6 py-4 hover:bg-stone-50 transition-colors group"
                                 >
-                                    <div className="flex-1">
-                                        <div className="flex items-center gap-3 mb-1">
-                                            <span className="font-bold text-lg text-slate-900">{item.ticker}</span>
-                                            <span className="text-xs px-2 py-1 bg-slate-200 text-slate-700 rounded-full">
+                                    <div className="flex-1 min-w-0">
+                                        <div className="flex items-center gap-2 mb-1.5">
+                                            <span className="font-semibold text-stone-900 tracking-tight">
+                                                {item.ticker}
+                                            </span>
+                                            <span className="text-[10px] font-medium px-1.5 py-0.5 bg-stone-100 text-stone-600 rounded">
                                                 {item.currency || "USD"}
                                             </span>
                                         </div>
-                                        <div className="flex gap-4 text-sm text-slate-600">
+                                        <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-stone-500">
                                             <span>
-                                                成本:{" "}
-                                                <span className="font-semibold text-slate-900">
-                                                    {item.currency || "USD"} ${item.avg_cost.toFixed(2)}
+                                                成本{" "}
+                                                <span className="font-medium text-stone-900 tabular-nums">
+                                                    ${item.avg_cost.toFixed(2)}
                                                 </span>
                                             </span>
                                             <span>
-                                                數量:{" "}
-                                                <span className="font-semibold text-slate-900">
-                                                    {item.quantity?.toFixed(2) || "0"} 股
+                                                數量{" "}
+                                                <span className="font-medium text-stone-900 tabular-nums">
+                                                    {item.quantity?.toFixed(2) || "0"}
                                                 </span>
                                             </span>
                                             {item.quantity && item.avg_cost && (
                                                 <span>
-                                                    總值:{" "}
-                                                    <span className="font-semibold text-blue-600">
-                                                        {item.currency || "USD"} $
-                                                        {(item.quantity * item.avg_cost).toFixed(2)}
+                                                    總值{" "}
+                                                    <span className="font-semibold text-stone-900 tabular-nums">
+                                                        ${(item.quantity * item.avg_cost).toFixed(2)}
                                                     </span>
                                                 </span>
                                             )}
@@ -283,14 +282,14 @@ export default function PortfolioPage() {
                                     </div>
                                     <button
                                         onClick={() => deleteStock(item.ticker)}
-                                        className="text-slate-400 hover:text-red-600 p-2 hover:bg-red-50 rounded-lg transition-all opacity-0 group-hover:opacity-100 cursor-pointer"
+                                        className="text-stone-400 hover:text-red-600 p-2 hover:bg-red-50 rounded-md transition-all opacity-0 group-hover:opacity-100 cursor-pointer"
                                         title="刪除"
                                     >
-                                        <Trash2 className="w-5 h-5" />
+                                        <Trash2 className="w-4 h-4" />
                                     </button>
-                                </div>
+                                </li>
                             ))}
-                        </div>
+                        </ul>
                     )}
                 </div>
             </div>
