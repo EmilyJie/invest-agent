@@ -78,7 +78,11 @@ export async function POST(req: Request) {
                     if (!response.ok) {
                         const errorText = await response.text();
                         console.error("Python Backend Error:", errorText);
-                        throw new Error(`Backend Error: ${response.status}`);
+                        let detail = errorText;
+                        try {
+                            detail = JSON.parse(errorText).detail ?? errorText;
+                        } catch {}
+                        throw new Error(`Backend ${response.status}: ${detail}`);
                     }
 
                     const data = await response.json();
@@ -111,10 +115,15 @@ export async function POST(req: Request) {
                     });
                 } catch (error) {
                     console.error("Error in stream execute:", error);
+                    const errorMessage = error instanceof Error ? error.message : String(error);
+                    const messageId = crypto.randomUUID();
+                    writer.write({ type: "text-start", id: messageId });
                     writer.write({
-                        type: "error",
-                        errorText: "Sorry, an error occurred while processing your request.",
+                        type: "text-delta",
+                        delta: `⚠️ 發生錯誤：${errorMessage}`,
+                        id: messageId,
                     });
+                    writer.write({ type: "text-end", id: messageId });
                 }
             },
         });
